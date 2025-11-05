@@ -1,0 +1,31 @@
+services:
+  realsense_base:
+    build:
+      context: .
+      dockerfile: Dockerfile.realsense
+      args:
+        UID: ${UID:-1000}
+        GID: ${GID:-1000}
+    volumes:
+      - /tmp/.X11-unix:/tmp/.X11-unix  # X11 for GUI
+      - /dev:/dev  # USB device access
+    environment:
+      - DISPLAY=${DISPLAY}
+      - QT_X11_NO_MITSHM=1
+    privileged: true  # Required for USB/camera access
+    network_mode: host
+
+  # RealSense Viewer - GUI tool to verify camera
+  realsense_viewer:
+    extends: realsense_base
+    command: realsense-viewer
+
+  # List connected RealSense devices
+  realsense_list:
+    extends: realsense_base
+    command: rs-enumerate-devices
+
+  # Multi-camera demo
+  realsense_demo:
+    extends: realsense_base
+    command: rs-multicam
